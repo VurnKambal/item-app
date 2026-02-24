@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Item List</title>
+  <style>
+    /* ---- Minimal styling for readability ---- */
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 480px;
+      margin: 40px auto;
+      padding: 0 16px;
+    }
+    h1 {
+      text-align: center;
+    }
+    #item-list {
+      list-style: none;
+      padding: 0;
+    }
+    #item-list li {
+      padding: 8px 12px;
+      margin-bottom: 4px;
+      background: #f2f2f2;
+      border-radius: 4px;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .controls input {
+      flex: 1;
+      padding: 8px;
+      font-size: 1rem;
+    }
+    .controls button {
+      padding: 8px 16px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Page title -->
+  <h1>Item List</h1>
+
+  <!-- Visible list of items -->
+  <ul id="item-list"></ul>
+
+  <!-- Input and button for adding a new item -->
+  <div class="controls">
+    <input type="text" id="item-name" placeholder="New item name…" />
+    <button id="add-btn">Add Item</button>
+  </div>
+
+  <script>
+    // ---- Configuration ----
+    const API_BASE = "http://localhost:3000";
+
+    // ---- DOM references ----
+    const listEl  = document.getElementById("item-list");
+    const inputEl = document.getElementById("item-name");
+    const addBtn  = document.getElementById("add-btn");
+
+    /**
+     * Fetch all items from the backend and render them as <li> elements.
+     */
+    async function loadItems() {
+      const response = await fetch(API_BASE + "/items");
+      const items    = await response.json();
+
+      // Clear the current list and re-render
+      listEl.innerHTML = "";
+      items.forEach(function (item) {
+        const li = document.createElement("li");
+        li.textContent = item.id + ". " + item.name;
+        listEl.appendChild(li);
+      });
+    }
+
+    /**
+     * POST a new item to the backend, then refresh the displayed list.
+     */
+    async function addItem() {
+      const name = inputEl.value.trim();
+      if (!name) return; // ignore empty input
+
+      await fetch(API_BASE + "/items", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name }),
+      });
+
+      inputEl.value = ""; // clear the text box
+      await loadItems();  // refresh the list from the server
+    }
+
+    // ---- Event listeners ----
+    addBtn.addEventListener("click", addItem);
+
+    // Allow pressing Enter in the text box to add an item
+    inputEl.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") addItem();
+    });
+
+    // ---- Initial load ----
+    loadItems();
+  </script>
+
+</body>
+</html>
